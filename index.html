@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Educación Física</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --card: #1a1a1a;
+    --border: #2a2a2a;
+    --accent: #e8ff47;
+    --accent2: #ff5e3a;
+    --accent3: #3affda;
+    --text: #f0f0f0;
+    --muted: #777;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 30% 20%, rgba(232,255,71,0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(58,255,218,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 680px;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* SPLASH */
+  #splash {
+    text-align: center;
+  }
+
+  .splash-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #000;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    margin-bottom: 28px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 88px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .splash-desc {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 400px;
+    margin: 0 auto 40px;
+  }
+
+  .topics {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 48px;
+  }
+
+  .topic-chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .topic-chip:hover, .topic-chip.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 16px 48px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: inline-block;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(232,255,71,0.25);
+  }
+
+  .btn:active { transform: translateY(0); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 10px 24px;
+    margin-top: 16px;
+    letter-spacing: 0;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--text);
+    box-shadow: none;
+  }
+
+  /* QUIZ */
+  #quiz { display: none; }
+
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    margin-bottom: 36px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .q-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--muted);
+  }
+
+  .q-topic-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 1px solid;
+  }
+
+  .tag-deporte { border-color: var(--accent); color: var(--accent); }
+  .tag-gimnasia { border-color: var(--accent3); color: var(--accent3); }
+  .tag-futbol { border-color: var(--accent2); color: var(--accent2); }
+
+  .question {
+    font-size: clamp(18px, 3vw, 24px);
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 32px;
+    min-height: 60px;
+  }
+
+  .options {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .option {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 16px 20px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .option:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(232,255,71,0.05);
+  }
+
+  .option .opt-letter {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--muted);
+    min-width: 18px;
+    transition: color 0.2s;
+  }
+
+  .option:hover .opt-letter { color: var(--accent); }
+
+  .option.correct {
+    border-color: var(--accent3);
+    background: rgba(58,255,218,0.08);
+  }
+  .option.correct .opt-letter { color: var(--accent3); }
+
+  .option.wrong {
+    border-color: var(--accent2);
+    background: rgba(255,94,58,0.08);
+  }
+  .option.wrong .opt-letter { color: var(--accent2); }
+
+  .option.reveal-correct {
+    border-color: var(--accent3);
+    opacity: 0.5;
+  }
+
+  .option:disabled { cursor: default; }
+
+  .feedback {
+    padding: 16px 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    border-left: 3px solid;
+    display: none;
+  }
+
+  .feedback.show { display: block; animation: fadeIn 0.3s ease; }
+
+  .feedback.correct-fb {
+    border-color: var(--accent3);
+    background: rgba(58,255,218,0.06);
+  }
+
+  .feedback.wrong-fb {
+    border-color: var(--accent2);
+    background: rgba(255,94,58,0.06);
+  }
+
+  .feedback strong { display: block; margin-bottom: 4px; }
+
+  .score-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .score-display {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: var(--muted);
+  }
+
+  .score-display span { color: var(--accent); }
+
+  /* RESULTS */
+  #results { display: none; text-align: center; }
+
+  .big-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 18vw, 140px);
+    line-height: 1;
+    color: var(--accent);
+    margin: 20px 0 10px;
+  }
+
+  .score-label {
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .result-msg {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .result-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+
+  .result-breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .breakdown-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 16px;
+  }
+
+  .breakdown-card .bc-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    line-height: 1;
+  }
+
+  .breakdown-card .bc-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .btn-group { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .slide-in { animation: slideIn 0.35s ease; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- SPLASH -->
+  <div id="splash">
+    <div class="splash-badge">⚽ Quiz Mode</div>
+    <h1>EDUCA<span>CIÓN</span><br>FÍSICA</h1>
+    <p class="splash-desc">Pon a prueba lo que sabes sobre deporte, gimnasia artística y fútbol.</p>
+    <div class="topics">
+      <div class="topic-chip active" data-topic="all">Todos los temas</div>
+      <div class="topic-chip" data-topic="deporte">Tema 5 — Deporte</div>
+      <div class="topic-chip" data-topic="gimnasia">Tema 6 — Gimnasia</div>
+      <div class="topic-chip" data-topic="futbol">Tema 7 — Fútbol</div>
+    </div>
+    <div>
+      <button class="btn" onclick="startQuiz()">EMPEZAR →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="q-meta">
+      <div class="q-num" id="qNum">PREGUNTA 1 / 15</div>
+      <div class="q-topic-tag tag-deporte" id="qTag">DEPORTE</div>
+    </div>
+    <div class="question" id="questionText"></div>
+    <div class="options" id="optionsContainer"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="score-row">
+      <div class="score-display">Aciertos: <span id="scoreDisplay">0</span></div>
+      <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display:none; padding:12px 32px; font-size:18px;">SIGUIENTE →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="splash-badge">Resultados</div>
+    <div class="big-score" id="finalScore"></div>
+    <div class="score-label">puntos</div>
+    <div class="result-msg" id="resultMsg"></div>
+    <div class="result-sub" id="resultSub"></div>
+    <div class="result-breakdown">
+      <div class="breakdown-card">
+        <div class="bc-num" id="bdCorrect" style="color:var(--accent3)">0</div>
+        <div class="bc-label">Correctas</div>
+      </div>
+      <div class="breakdown-card">
+        <div class="bc-num" id="bdWrong" style="color:var(--accent2)">0</div>
+        <div class="bc-label">Incorrectas</div>
+      </div>
+      <div class="breakdown-card">
+        <div class="bc-num" id="bdTotal" style="color:var(--accent)">0</div>
+        <div class="bc-label">Total</div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn" onclick="restartQuiz()">REPETIR</button>
+      <button class="btn btn-ghost" onclick="goHome()">CAMBIAR TEMA</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  // TEMA 5 — DEPORTE
+  {
+    topic: 'deporte',
+    q: '¿Quién fue el fundador de los Juegos Olímpicos modernos?',
+    opts: ['Friedrich Ludwig Jahn', 'Pierre de Coubertin', 'Thomas Arnold', 'Baron d\'Epée'],
+    ans: 1,
+    exp: 'Pierre de Coubertin fundó los Juegos Olímpicos modernos y definió el deporte como la ejecución de ejercicio muscular, habitual y voluntario.'
+  },
+  {
+    topic: 'deporte',
+    q: '¿Cuál de estas NO es una característica esencial del deporte según el temario?',
+    opts: ['Carácter lúdico', 'Esfuerzo físico', 'Espectadores', 'Regulado por normas'],
+    ans: 2,
+    exp: 'Las 4 características esenciales del deporte son: carácter lúdico, esfuerzo físico, regulado por normas y competición.'
+  },
+  {
+    topic: 'deporte',
+    q: 'El tenis puede considerarse deporte individual y colectivo. ¿Por qué?',
+    opts: ['Porque tiene versión en pista de tierra y hierba', 'Porque se juega tanto en interior como exterior', 'Porque tiene modalidad individual y por equipos', 'Porque admite jugadores de cualquier edad'],
+    ans: 2,
+    exp: 'Hay deportes como el tenis, la vela o el bádminton que pueden entrar en las dos clasificaciones porque tienen modalidad individual y por equipos.'
+  },
+  {
+    topic: 'deporte',
+    q: '¿Cómo se llaman las habilidades motrices una vez adaptadas a un deporte concreto?',
+    opts: ['Habilidades motrices avanzadas', 'Habilidades motrices específicas', 'Habilidades motrices deportivas', 'Habilidades motrices tácticas'],
+    ans: 1,
+    exp: 'Si adaptamos las habilidades básicas a un deporte en concreto las llamaremos habilidades motrices específicas.'
+  },
+  {
+    topic: 'deporte',
+    q: '¿Qué es el contraataque en los deportes de equipo?',
+    opts: ['La acción de recuperar la posición defensiva tras perder el balón', 'La acción de aprovechar la recuperación del balón para llegar al campo contrario antes de que los defensores se organicen', 'El sistema de marcaje individual', 'Un pase largo entre dos compañeros'],
+    ans: 1,
+    exp: 'El contraataque es la acción que tiene lugar cuando el equipo recupera la pelota y se debe aprovechar para llegar al campo contrario antes de que los defensores se organicen.'
+  },
+  {
+    topic: 'deporte',
+    q: '¿Qué es el balance defensivo?',
+    opts: ['Marcar al delantero rival', 'Recuperar las posiciones defensivas lo más rápido posible cuando el equipo atacante pierde el balón', 'La organización del equipo en ataque', 'El sistema 4-3-3'],
+    ans: 1,
+    exp: 'El balance defensivo consiste en recuperar las posiciones defensivas lo más rápido posible en el momento en que el equipo atacante pierde el balón.'
+  },
+
+  // TEMA 6 — GIMNASIA
+  {
+    topic: 'gimnasia',
+    q: '¿De qué idioma proviene la palabra "gimnasia"?',
+    opts: ['Latín', 'Francés', 'Griego antiguo', 'Alemán'],
+    ans: 2,
+    exp: 'La palabra gimnasia proviene de la fusión de dos palabras del griego antiguo: gymnós (desnudo) y tékhne (técnica).'
+  },
+  {
+    topic: 'gimnasia',
+    q: '¿En qué país tuvo su origen la gimnasia artística tal como la conocemos?',
+    opts: ['Francia', 'Grecia', 'Gran Bretaña', 'Alemania'],
+    ans: 3,
+    exp: 'La gimnasia artística tiene su origen en la Alemania de principios del siglo XIX, donde el pedagogo Friedrich Ludwig Jahn inventó los primeros aparatos.'
+  },
+  {
+    topic: 'gimnasia',
+    q: '¿Cuánto mide la barra de equilibrio de ancho?',
+    opts: ['5 cm', '10 cm', '20 cm', '25 cm'],
+    ans: 1,
+    exp: 'La barra de equilibrio está situada a 1,2 m de altura, mide 5 m de largo y 10 cm de ancho.'
+  },
+  {
+    topic: 'gimnasia',
+    q: '¿Qué aparato gimnástico es EXCLUSIVAMENTE masculino?',
+    opts: ['Plataforma de salto', 'Anillas', 'Caballo con arcos', 'Barra fija'],
+    ans: 2,
+    exp: 'El caballo con arcos es solo masculino. Es un aparato de 160 cm de longitud y 25 de ancho con una altura de 115 cm.'
+  },
+  {
+    topic: 'gimnasia',
+    q: 'En el sistema de puntuación de la gimnasia artística (desde 2006), ¿cuál es la puntuación máxima de un ejercicio?',
+    opts: ['10 puntos', '15 puntos', '20 puntos', '30 puntos'],
+    ans: 2,
+    exp: 'Desde 2006 la puntuación máxima de un ejercicio son 20 puntos otorgados por dos jurados diferentes.'
+  },
+  {
+    topic: 'gimnasia',
+    q: '¿Qué elemento gimnástico consiste en una vuelta lateral con apoyo sucesivo de las 4 extremidades?',
+    opts: ['Rondada', 'Flic-Flac', 'Rueda', 'Mortal'],
+    ans: 2,
+    exp: 'La rueda es una vuelta lateral que se hace con un apoyo sucesivo de las 4 extremidades: una mano, dos manos, un pie y dos pies.'
+  },
+  {
+    topic: 'gimnasia',
+    q: 'En el Campeonato Gimnástico, ¿quién compite en el Concurso II?',
+    opts: ['Todos los atletas distribuidos en equipos', 'Los 36 gimnastas con mejores puntuaciones del Concurso I', 'Los 8 mejores por aparato del Concurso I', 'Solo campeones nacionales'],
+    ans: 1,
+    exp: 'En el Concurso II compiten los 36 gimnastas que han obtenido las mejores puntuaciones en el concurso I, y el ganador es el Campeón Individual.'
+  },
+
+  // TEMA 7 — FÚTBOL
+  {
+    topic: 'futbol',
+    q: '¿Cuál fue el primer equipo de fútbol de España?',
+    opts: ['Real Madrid', 'Athletic Club de Bilbao', 'Recreativo de Huelva', 'FC Barcelona'],
+    ans: 2,
+    exp: 'El Recreativo de Huelva (1889) fue el primer equipo de fútbol de España, surgido gracias a ingenieros ingleses que trabajaban en las minas del Río Tinto.'
+  },
+  {
+    topic: 'futbol',
+    q: '¿Cuántos jugadores componen un equipo de fútbol en el campo?',
+    opts: ['9 jugadores', '10 jugadores', '11 jugadores', '12 jugadores'],
+    ans: 2,
+    exp: 'Participan dos equipos de 11 jugadores: 10 de campo y 1 portero.'
+  },
+  {
+    topic: 'futbol',
+    q: '¿A qué distancia mínima debe colocarse la barrera en un tiro libre directo?',
+    opts: ['7,32 metros', '9,15 metros', '11 metros', '16,5 metros'],
+    ans: 1,
+    exp: 'Los jugadores defensores pueden disponer una barrera a una distancia mínima de 9,15 metros contada por el árbitro.'
+  },
+  {
+    topic: 'futbol',
+    q: '¿Qué táctica ofensiva consiste en pasar a un compañero para desmarcarse y volver a recibir el balón?',
+    opts: ['Desmarque', 'Rotación o cambio de posición', 'Pared', 'Intercepción'],
+    ans: 2,
+    exp: 'La pared consiste en pasar a un compañero para desmarcarse y volver a recibir el balón en otra posición.'
+  },
+  {
+    topic: 'futbol',
+    q: '¿Cuántos cambios se pueden hacer en un partido de fútbol sin prórroga actualmente?',
+    opts: ['3 cambios', '4 cambios', '5 cambios', '6 cambios'],
+    ans: 2,
+    exp: 'Actualmente se pueden hacer 5 cambios (sin prórroga) en tres ventanas distintas. En la prórroga se añade un cambio más.'
+  },
+  {
+    topic: 'futbol',
+    q: 'En el fútbol adaptado para invidentes, ¿quién puede tener visión completa?',
+    opts: ['Ningún jugador', 'Solo el entrenador', 'El portero', 'El portero y el técnico'],
+    ans: 2,
+    exp: 'En el fútbol adaptado hay 4 jugadores ciegos de campo y un portero con visión completa. Son dirigidos por el técnico y el portero.'
+  },
+  {
+    topic: 'futbol',
+    q: '¿Cuál es la función principal del centrocampista?',
+    opts: ['Evitar que el balón entre en la portería', 'Detener a los atacantes rivales', 'Recuperar balones e iniciar las jugadas ofensivas', 'Marcar goles'],
+    ans: 2,
+    exp: 'El centrocampista tiene como función la recuperación de balones e iniciar las jugadas ofensivas del equipo.'
+  },
+  {
+    topic: 'futbol',
+    q: '¿Qué diferencia al fútbol playa del fútbol convencional?',
+    opts: ['Se juega con menos jugadores y sin barreras en las faltas', 'Se juega a tiempo parado, sobre arena fina, con 5 jugadores y sin barreras en las faltas', 'Se juega con 7 jugadores y campo de balonmano', 'No hay portero'],
+    ans: 1,
+    exp: 'El fútbol playa se juega sobre arena fina, a tiempo parado, con 5 jugadores en cada equipo. Las faltas se sancionan con tiro libre sin barreras.'
+  },
+];
+
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let answered = false;
+let selectedTopic = 'all';
+
+document.querySelectorAll('.topic-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    selectedTopic = chip.dataset.topic;
+  });
+});
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  const filtered = selectedTopic === 'all'
+    ? ALL_QUESTIONS
+    : ALL_QUESTIONS.filter(q => q.topic === selectedTopic);
+  currentQuestions = shuffle(filtered).slice(0, Math.min(15, filtered.length));
+  currentIndex = 0;
+  score = 0;
+  document.getElementById('splash').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = currentQuestions[currentIndex];
+  const total = currentQuestions.length;
+
+  document.getElementById('progressBar').style.width = `${(currentIndex / total) * 100}%`;
+  document.getElementById('qNum').textContent = `PREGUNTA ${currentIndex + 1} / ${total}`;
+  document.getElementById('scoreDisplay').textContent = score;
+
+  // Tag
+  const tag = document.getElementById('qTag');
+  tag.textContent = q.topic.toUpperCase();
+  tag.className = 'q-topic-tag';
+  tag.classList.add(`tag-${q.topic}`);
+
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('nextBtn').style.display = 'none';
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.style.display = 'none';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+
+  // Shuffle options but track correct answer
+  const indices = shuffle([0, 1, 2, 3]);
+  const correctShuffled = indices.indexOf(q.ans);
+
+  indices.forEach((origIdx, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${q.opts[origIdx]}`;
+    btn.dataset.idx = origIdx;
+    btn.dataset.shuffled = i;
+    btn.onclick = () => selectAnswer(btn, origIdx, q.ans, q.exp, correctShuffled);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('quiz').classList.add('slide-in');
+  setTimeout(() => document.getElementById('quiz').classList.remove('slide-in'), 350);
+}
+
+function selectAnswer(btn, selectedOrig, correctOrig, explanation, correctShuffled) {
+  if (answered) return;
+  answered = true;
+
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.disabled = true);
+
+  const fb = document.getElementById('feedback');
+
+  if (selectedOrig === correctOrig) {
+    score++;
+    btn.classList.add('correct');
+    fb.className = 'feedback correct-fb show';
+    fb.innerHTML = `<strong>✓ ¡Correcto!</strong>${explanation}`;
+  } else {
+    btn.classList.add('wrong');
+    opts[correctShuffled].classList.add('reveal-correct');
+    fb.className = 'feedback wrong-fb show';
+    fb.innerHTML = `<strong>✗ Incorrecto.</strong>${explanation}`;
+  }
+
+  document.getElementById('scoreDisplay').textContent = score;
+  document.getElementById('nextBtn').style.display = 'inline-block';
+
+  if (currentIndex === currentQuestions.length - 1) {
+    document.getElementById('nextBtn').textContent = 'VER RESULTADOS →';
+  } else {
+    document.getElementById('nextBtn').textContent = 'SIGUIENTE →';
+  }
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= currentQuestions.length) {
+    showResults();
+  } else {
+    showQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  const total = currentQuestions.length;
+  const pct = Math.round((score / total) * 100);
+  document.getElementById('finalScore').textContent = `${pct}%`;
+  document.getElementById('bdCorrect').textContent = score;
+  document.getElementById('bdWrong').textContent = total - score;
+  document.getElementById('bdTotal').textContent = total;
+
+  let msg, sub;
+  if (pct >= 90) {
+    msg = '¡Sobresaliente! 🏆';
+    sub = 'Dominas el temario a la perfección. Estás listo para el examen.';
+  } else if (pct >= 70) {
+    msg = '¡Muy bien! 💪';
+    sub = 'Tienes una base sólida. Repasa las preguntas que fallaste.';
+  } else if (pct >= 50) {
+    msg = 'Aprobado, pero puedes mejorar.';
+    sub = 'Vuelve a repasar los temas donde tuviste más errores.';
+  } else {
+    msg = 'Necesitas repasar más. 📚';
+    sub = 'Vuelve a leer los apuntes y repite el test hasta dominarlos.';
+  }
+
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('resultSub').textContent = sub;
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+
+function goHome() {
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('splash').style.display = 'block';
+}
+</script>
+</body>
+</html>
